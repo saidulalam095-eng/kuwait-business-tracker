@@ -14,7 +14,7 @@ Then open `http://localhost:8000`.
 
 ## Publish with GitHub Pages
 
-The included workflow deploys the app when changes are pushed to `main`. In the repository, open **Settings → Pages**, select **GitHub Actions** as the build and deployment source, and push to `main`. The app will be available at `https://saidulalam095-eng.github.io/kuwait-business-tracker/`.
+The included workflow enables GitHub Pages and deploys the app when changes are pushed to `main`. The app will be available at `https://saidulalam095-eng.github.io/kuwait-business-tracker/`. If the workflow cannot enable Pages due to repository permissions, open **Settings → Pages** and select **GitHub Actions** as the build and deployment source.
 
 ## Install on a phone
 
