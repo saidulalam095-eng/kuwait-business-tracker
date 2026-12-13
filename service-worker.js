@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "daybook-static-v1";
+const CACHE_NAME = "daybook-static-v2";
 const APP_SHELL = [
   "./",
   "./index.html",

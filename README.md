@@ -1,6 +1,6 @@
 # Daybook
 
-An installable, offline-capable PWA for a small business in Kuwait. Record sales, purchases, customer payments, and outstanding balances in KWD (three decimal places).
+An installable, offline-capable PWA for a small business in Kuwait. Record sales, their cost of goods sold, purchases, customer payments, and outstanding balances in KWD (three decimal places).
 
 ## Run locally
 
@@ -25,9 +25,11 @@ The app shell works offline after its first successful load. Records are stored 
 
 ## Records
 
-- Sales store customer, sale total, amount received, payment method, date, and optional note.
+- Sales store customer, sale total, cost of goods sold, amount received, payment method, date, and optional note. The suggested sale price is cost plus a 35% markup; daily profit is the actual sale total minus recorded cost of goods sold, excluding other business expenses.
 - Purchases store cost, payment method, date, and optional note.
 - Customer payments reduce that customer's outstanding sale balance and cannot exceed the current balance.
-- Payment methods: Cash, K-net, Wamd, and Coins.
+- Payment methods: Cash, K-net, Link, Wamd, and Coins. The overview shows today's incoming and outgoing totals for each method.
+
+Older sales without a recorded cost remain in the tracker, but are not included in calculated profit until their cost is available.
 
 This is a simple record-keeping tool, not accounting or tax advice.

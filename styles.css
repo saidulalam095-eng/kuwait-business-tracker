@@ -42,7 +42,15 @@ h1 span { color: #8b9690; }
 .summary-card small { color: var(--muted); font-size: 10px; }
 .purchases-card .card-icon { color: #ae7141; background: #fbf2e9; }
 .collected-card .card-icon { color: #527b6e; }
+.profit-card .card-icon { color: #24715d; background: #e8f3ec; }
 .due-card .card-icon { color: #a76a50; background: #fbf0e9; }
+.payment-breakdown { margin: 18px 0 0; padding: 17px 18px; border: 1px solid var(--line); border-radius: 15px; background: var(--white); }
+.payment-breakdown .section-heading { margin-bottom: 10px; }
+.method-total { display: grid; grid-template-columns: minmax(0, 1fr) minmax(95px, auto) minmax(95px, auto); align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid #eef0ec; font-size: 11px; }
+.method-total strong { font-weight: 600; }
+.method-total span { color: var(--muted); text-align: right; white-space: nowrap; }
+.method-total-heading { padding-top: 0; border-top: 0; color: var(--muted); font-size: 9px; font-weight: 600; }
+.unassigned-method strong { color: #a65335; }
 .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0 32px; }
 .quick-action { display: flex; align-items: center; gap: 12px; min-height: 67px; padding: 12px 17px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); text-align: left; }
 .quick-action:hover { border-color: #9db8a8; transform: translateY(-1px); }
