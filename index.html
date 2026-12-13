@@ -77,12 +77,42 @@
           <div id="payment-method-totals"></div>
         </section>
 
+        <section class="monthly-report" aria-label="Monthly profit and expenses">
+          <div class="section-heading">
+            <div><p class="eyebrow">MONTHLY REPORT</p><h2 id="month-label">This month</h2></div>
+            <label class="filter-label">Month
+              <input id="month-input" type="month" aria-label="Choose report month">
+            </label>
+          </div>
+          <div class="summary-grid monthly-summary">
+            <article class="summary-card profit-card">
+              <div class="card-heading"><span>Gross profit</span><span class="card-icon" aria-hidden="true">＋</span></div>
+              <strong id="month-gross-profit">KWD 0.000</strong>
+              <small>Estimated 35% of sales; expenses separate</small>
+            </article>
+            <article class="summary-card purchases-card">
+              <div class="card-heading"><span>Recorded expenses</span><span class="card-icon" aria-hidden="true">↙</span></div>
+              <strong id="month-expense-total">KWD 0.000</strong>
+              <small>Salary, rent, repairs, bills, meals</small>
+            </article>
+          </div>
+          <div class="monthly-expenses">
+            <div class="section-heading">
+              <div><p class="eyebrow">EXPENSE BREAKDOWN</p><h2>By category</h2></div>
+            </div>
+            <div id="monthly-expense-list"></div>
+          </div>
+        </section>
+
         <section class="quick-actions" aria-label="Add a record">
           <button class="quick-action primary-action" data-new-type="sale" type="button">
             <span class="action-plus" aria-hidden="true">+</span><span><strong>Record a sale</strong><small>Log today's income</small></span>
           </button>
           <button class="quick-action" data-new-type="purchase" type="button">
             <span class="action-plus" aria-hidden="true">+</span><span><strong>Add a purchase</strong><small>Track a business cost</small></span>
+          </button>
+          <button class="quick-action" data-new-type="expense" type="button">
+            <span class="action-plus" aria-hidden="true">+</span><span><strong>Add an expense</strong><small>Salary, rent, bills and more</small></span>
           </button>
         </section>
 
@@ -109,6 +139,7 @@
                 <option value="sale">Sales</option>
                 <option value="purchase">Purchases</option>
                 <option value="payment">Customer payments</option>
+                <option value="expense">Expenses</option>
               </select>
             </label>
           </div>
@@ -164,6 +195,18 @@
             <option value="Link">Link</option>
             <option value="Wamd">Wamd</option>
             <option value="Coins">Coins</option>
+          </select>
+        </label>
+        <label class="field-label" id="expense-category-field" hidden>Expense category
+          <select id="expense-category-input" name="category">
+            <option value="">Choose category</option>
+            <option value="Staff salary">Staff salary</option>
+            <option value="Shop rent">Shop rent</option>
+            <option value="Fridge repair">Fridge repair</option>
+            <option value="Bike repair">Bike repair</option>
+            <option value="Mobile bill">Mobile bill</option>
+            <option value="Meals">Meals</option>
+            <option value="Other">Other</option>
           </select>
         </label>
         <label class="field-label">Date

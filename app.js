@@ -2,6 +2,7 @@
 
 const STORAGE_KEY = "daybook-records-v1";
 const METHODS = ["Cash", "K-net", "Link", "Wamd", "Coins"];
+const EXPENSE_CATEGORIES = ["Staff salary", "Shop rent", "Fridge repair", "Bike repair", "Mobile bill", "Meals", "Other"];
 const $ = (selector) => document.querySelector(selector);
 const recordDialog = $("#record-dialog");
 const confirmDialog = $("#confirm-dialog");
@@ -53,7 +54,7 @@ function loadRecords() {
   const parsed = JSON.parse(raw);
   if (!Array.isArray(parsed) || parsed.some((item) =>
     !item || typeof item.id !== "string" ||
-    !["sale", "purchase", "payment"].includes(item.type) ||
+    !["sale", "purchase", "payment", "expense"].includes(item.type) ||
     !Number.isFinite(item.amount) || item.amount <= 0 ||
     !/^\d{4}-\d{2}-\d{2}$/.test(item.date)
   )) {
@@ -101,14 +102,16 @@ function formatDate(value) {
 function recordLabel(record) {
   if (record.type === "sale") return `Sale${record.customer ? ` · ${record.customer}` : ""}`;
   if (record.type === "purchase") return record.note || "Purchase";
+  if (record.type === "expense") return record.category;
   return `Payment from ${record.customer}`;
 }
 
 function renderRecord(record) {
-  const typeLabel = record.type === "payment" ? "Customer payment" : record.type;
+  const typeLabel = record.type === "payment" ? "Customer payment" : record.type === "expense" ? "Expense" : record.type;
   const detail = [
     formatDate(record.date),
     record.method || "",
+    record.type === "expense" ? record.category : "",
     record.type === "sale" ? `Cost ${money(estimatedSaleCost(record.amount))}` : "",
     record.type === "sale" ? `Profit ${money(record.amount - estimatedSaleCost(record.amount))}` : "",
     record.type === "sale" && record.paid < record.amount ? `Due ${money(record.amount - record.paid)}` : "",
@@ -119,7 +122,7 @@ function renderRecord(record) {
     : money(record.amount);
   const signedClass = record.type === "payment" ? " positive" : "";
   const signedAmount = record.type === "payment" ? `+${amountLabel}` : amountLabel;
-  const icon = record.type === "sale" ? "↗" : record.type === "purchase" ? "↙" : "✓";
+  const icon = record.type === "sale" ? "↗" : record.type === "purchase" || record.type === "expense" ? "↙" : "✓";
   return `<article class="record-row">
     <div class="record-main"><span class="record-icon ${record.type}" aria-hidden="true">${icon}</span>
       <div class="record-description"><strong>${safeText(recordLabel(record))}</strong><small>${safeText(typeLabel)}${detail ? ` · ${safeText(detail)}` : ""}</small></div>
@@ -135,6 +138,24 @@ function renderEmpty(title, description) {
 
 function renderDashboard() {
   const today = localDate();
+  const selectedMonth = $("#month-input").value || today.slice(0, 7);
+  const monthRecords = records.filter((record) => record.date.startsWith(selectedMonth));
+  const monthSales = monthRecords.filter((record) => record.type === "sale");
+  const monthExpenses = monthRecords.filter((record) => record.type === "expense");
+  const monthGrossProfit = monthSales.reduce((sum, record) => sum + record.amount - estimatedSaleCost(record.amount), 0);
+  const expensesByCategory = new Map(EXPENSE_CATEGORIES.map((category) => [category, 0]));
+  for (const expense of monthExpenses) {
+    expensesByCategory.set(expense.category, (expensesByCategory.get(expense.category) || 0) + expense.amount);
+  }
+  $("#month-label").textContent = new Intl.DateTimeFormat("en-KW", { month: "long", year: "numeric" })
+    .format(new Date(`${selectedMonth}-15T12:00:00`));
+  $("#month-gross-profit").textContent = money(monthGrossProfit);
+  $("#month-expense-total").textContent = money(monthExpenses.reduce((sum, record) => sum + record.amount, 0));
+  $("#monthly-expense-list").innerHTML = monthExpenses.length
+    ? EXPENSE_CATEGORIES.filter((category) => expensesByCategory.get(category) > 0).map((category) =>
+      `<div class="method-total"><strong>${safeText(category)}</strong><span>${money(expensesByCategory.get(category))}</span></div>`
+    ).join("")
+    : renderEmpty("No expenses this month.", "Add salary, rent, repairs, bills, meals, or another expense.");
   const todaysRecords = records.filter((record) => record.date === today);
   const sales = todaysRecords.filter((record) => record.type === "sale");
   const purchases = todaysRecords.filter((record) => record.type === "purchase");
@@ -151,7 +172,7 @@ function renderDashboard() {
       if (methodTotals.has(record.method)) methodTotals.get(record.method).incoming += incoming;
       else unassignedIncoming += incoming;
     }
-    if (record.type === "purchase" && methodTotals.has(record.method)) {
+    if ((record.type === "purchase" || record.type === "expense") && methodTotals.has(record.method)) {
       methodTotals.get(record.method).outgoing += record.amount;
     }
   }
@@ -224,24 +245,29 @@ function showEntry(type, customer = "") {
   $("#customer-input").value = customer;
   const isPayment = type === "payment";
   const isSale = type === "sale";
-  $("#form-eyebrow").textContent = isPayment ? "CUSTOMER PAYMENT" : isSale ? "MONEY IN" : "MONEY OUT";
-  $("#form-title").textContent = isPayment ? "Record a payment" : isSale ? "Record a sale" : "Add a purchase";
+  const isExpense = type === "expense";
+  $("#form-eyebrow").textContent = isPayment ? "CUSTOMER PAYMENT" : isSale ? "MONEY IN" : isExpense ? "BUSINESS EXPENSE" : "MONEY OUT";
+  $("#form-title").textContent = isPayment ? "Record a payment" : isSale ? "Record a sale" : isExpense ? "Add an expense" : "Add a purchase";
   $("#customer-field").hidden = !isSale && !isPayment;
   $("#customer-input").required = isSale || isPayment;
-  $("#amount-caption").textContent = isPayment ? "Payment amount (KWD)" : isSale ? "Sale price (KWD)" : "Purchase total (KWD)";
+  $("#amount-caption").textContent = isPayment ? "Payment amount (KWD)" : isSale ? "Sale price (KWD)" : isExpense ? "Expense amount (KWD)" : "Purchase total (KWD)";
   $("#paid-field").hidden = !isSale;
   paidInput.required = isSale;
   paidInput.value = isSale ? "" : "";
   $("#sale-estimate").hidden = !isSale;
   updateSaleEstimate();
+  $("#expense-category-field").hidden = !isExpense;
+  $("#expense-category-input").required = isExpense;
   $("#method-field").hidden = isSale;
   methodInput.required = !isSale;
   methodInput.disabled = isSale;
+  $("#expense-category-input").value = "";
   $("#form-hint").textContent = isSale ? "Enter the sale price and amount received. Estimated cost is 65% and estimated profit is 35% of the sale price." :
     isPayment ? "This amount will reduce the selected customer's outstanding balance." :
+    isExpense ? "Record a business expense. It is reported separately from estimated sales profit." :
     "Record the full amount paid for this purchase.";
   recordDialog.showModal();
-  (isSale || isPayment ? $("#customer-input") : amountInput).focus();
+  (isSale || isPayment ? $("#customer-input") : isExpense ? $("#expense-category-input") : amountInput).focus();
 }
 
 function closeDialogs() {
@@ -256,6 +282,7 @@ function addRecord(event) {
   const cost = type === "sale" ? estimatedSaleCost(amount) : null;
   const customer = $("#customer-input").value.trim();
   const method = methodInput.value;
+  const category = $("#expense-category-input").value;
   const date = dateInput.value;
   const note = $("#note-input").value.trim();
   if (!Number.isFinite(amount) || amount <= 0 || !Number.isFinite(paid) || paid < 0 || paid > amount ||
@@ -264,8 +291,10 @@ function addRecord(event) {
     return;
   }
   const needsMethod = type !== "sale" || paid > 0;
-  if ((needsMethod && !METHODS.includes(method)) || !date || ((type === "sale" || type === "payment") && !customer)) {
-    $("#form-hint").textContent = "Please complete the customer, date, and payment method.";
+  if ((needsMethod && !METHODS.includes(method)) || !date ||
+      ((type === "sale" || type === "payment") && !customer) ||
+      (type === "expense" && !EXPENSE_CATEGORIES.includes(category))) {
+    $("#form-hint").textContent = "Please complete the customer, expense category, date, and payment method.";
     return;
   }
   if (type === "payment") {
@@ -283,6 +312,7 @@ function addRecord(event) {
     amount,
     paid,
     ...(type === "sale" ? { cost } : {}),
+    ...(type === "expense" ? { category } : {}),
     customer,
     method,
     date,
@@ -316,11 +346,12 @@ async function restoreBackup(file) {
     const validated = JSON.parse(serialized);
     if (validated.some((item) =>
       !item || typeof item.id !== "string" ||
-      !["sale", "purchase", "payment"].includes(item.type) ||
+      !["sale", "purchase", "payment", "expense"].includes(item.type) ||
       !Number.isFinite(item.amount) || item.amount <= 0 ||
       !/^\d{4}-\d{2}-\d{2}$/.test(item.date) ||
       (item.type === "sale" && (!Number.isFinite(item.paid) || item.paid < 0 || item.paid > item.amount)) ||
       (item.type === "sale" && item.cost !== undefined && (!Number.isFinite(item.cost) || item.cost < 0)) ||
+      (item.type === "expense" && !EXPENSE_CATEGORIES.includes(item.category)) ||
       (item.type !== "purchase" && typeof item.customer !== "string") ||
       (item.type !== "sale" && !METHODS.includes(item.method)) ||
       (item.method && !METHODS.includes(item.method))
@@ -347,6 +378,7 @@ document.querySelectorAll("[data-close-dialog]").forEach((button) => {
 });
 form.addEventListener("submit", addRecord);
 $("#record-filter").addEventListener("change", renderRecords);
+$("#month-input").addEventListener("change", renderDashboard);
 $("#export-button").addEventListener("click", exportBackup);
 $("#import-file").addEventListener("change", async (event) => {
   const [file] = event.target.files;
@@ -401,6 +433,7 @@ document.querySelector(".brand").addEventListener("click", (event) => {
 });
 
 dateInput.value = localDate();
+$("#month-input").value = localDate().slice(0, 7);
 try {
   records = loadRecords();
 } catch (error) {

@@ -27,6 +27,7 @@ The app shell works offline after its first successful load. Records are stored 
 
 - Sales store customer, sale price, amount received, payment method, date, and optional note. The tracker estimates cost at 65% of the sale price and gross profit at 35%; this is a fixed estimate, not item-specific accounting.
 - Purchases store cost, payment method, date, and optional note.
+- Expenses are recorded separately by category (staff salary, shop rent, fridge or bike repair, mobile bill, meals, or other), payment method, date, and optional note. The monthly report shows gross sales profit separately from these expenses; it does not calculate net profit.
 - Customer payments reduce that customer's outstanding sale balance and cannot exceed the current balance.
 - Payment methods: Cash, K-net, Link, Wamd, and Coins. The overview shows today's incoming and outgoing totals for each method.
 

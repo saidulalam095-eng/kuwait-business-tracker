@@ -46,6 +46,11 @@ h1 span { color: #8b9690; }
 .due-card .card-icon { color: #a76a50; background: #fbf0e9; }
 .payment-breakdown { margin: 18px 0 0; padding: 17px 18px; border: 1px solid var(--line); border-radius: 15px; background: var(--white); }
 .payment-breakdown .section-heading { margin-bottom: 10px; }
+.monthly-report { margin-top: 20px; padding: 18px; border: 1px solid var(--line); border-radius: 15px; background: var(--white); }
+.monthly-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.monthly-expenses { margin-top: 20px; }
+.monthly-expenses .section-heading { margin-bottom: 10px; }
+.filter-label input[type="month"] { padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--ink); font-size: 10px; }
 .sale-estimate { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 11px 12px; border: 1px solid #dfe9df; border-radius: 10px; background: #f0f5ef; color: var(--muted); font-size: 10px; }
 .sale-estimate span { display: flex; flex-direction: column; gap: 5px; }
 .sale-estimate strong { color: var(--green); font-size: 12px; }
@@ -80,6 +85,7 @@ h2 { margin-bottom: 0; font: 700 20px ui-sans-serif, system-ui, sans-serif; lett
 .record-main { display: flex; align-items: center; gap: 11px; min-width: 0; }
 .record-icon { flex: 0 0 35px; width: 35px; height: 35px; display: grid; place-items: center; border-radius: 11px; background: #edf4ef; color: var(--green); font-size: 14px; }
 .record-icon.purchase { background: #fbf2e9; color: #ae7141; }
+.record-icon.expense { background: #fbf0e9; color: #a76a50; }
 .record-icon.payment { background: #eef1fa; color: #6675aa; }
 .record-description { min-width: 0; }
 .record-description strong { display: block; overflow: hidden; font-size: 11px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
@@ -139,7 +145,7 @@ footer span { color: #df9d61; }
 
 @media (min-width: 800px) {
   .welcome-row { margin-bottom: 30px; }
-  .quick-actions { max-width: 580px; }
+  .quick-actions { grid-template-columns: repeat(3, 1fr); }
   .record-list { max-width: 100%; }
 }
 @media (max-width: 680px) {
