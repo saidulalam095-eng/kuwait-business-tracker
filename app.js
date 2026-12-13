@@ -9,7 +9,6 @@ const form = $("#record-form");
 const dateInput = $("#date-input");
 const amountInput = $("#amount-input");
 const paidInput = $("#paid-input");
-const costInput = $("#cost-input");
 const methodInput = $("#method-input");
 let records = [];
 let currentView = "overview";
@@ -28,6 +27,18 @@ function money(value) {
     minimumFractionDigits: 3,
     maximumFractionDigits: 3
   }).format(value);
+}
+
+function estimatedSaleCost(amount) {
+  return Math.round(amount * 0.65 * 1000) / 1000;
+}
+
+function updateSaleEstimate() {
+  const amount = Number(amountInput.value);
+  const saleAmount = Number.isFinite(amount) && amount > 0 ? amount : 0;
+  const cost = estimatedSaleCost(saleAmount);
+  $("#sale-cost-preview").textContent = money(cost);
+  $("#sale-profit-preview").textContent = money(saleAmount - cost);
 }
 
 function safeText(value) {
@@ -98,8 +109,8 @@ function renderRecord(record) {
   const detail = [
     formatDate(record.date),
     record.method || "",
-    record.type === "sale" && Number.isFinite(record.cost) ? `Cost ${money(record.cost)}` : "",
-    record.type === "sale" && Number.isFinite(record.cost) ? `Profit ${money(record.amount - record.cost)}` : "",
+    record.type === "sale" ? `Cost ${money(estimatedSaleCost(record.amount))}` : "",
+    record.type === "sale" ? `Profit ${money(record.amount - estimatedSaleCost(record.amount))}` : "",
     record.type === "sale" && record.paid < record.amount ? `Due ${money(record.amount - record.paid)}` : "",
     record.note && record.type !== "purchase" ? record.note : ""
   ].filter(Boolean).join(" · ");
@@ -131,9 +142,7 @@ function renderDashboard() {
     .filter((record) => record.type === "payment")
     .reduce((sum, record) => sum + record.amount, 0) +
     sales.reduce((sum, record) => sum + (record.paid || 0), 0);
-  const costedSales = sales.filter((record) => Number.isFinite(record.cost));
-  const dailyProfit = costedSales.reduce((sum, record) => sum + record.amount - record.cost, 0);
-  const salesMissingCost = sales.length - costedSales.length;
+  const dailyProfit = sales.reduce((sum, record) => sum + record.amount - estimatedSaleCost(record.amount), 0);
   const methodTotals = new Map(METHODS.map((method) => [method, { incoming: 0, outgoing: 0 }]));
   let unassignedIncoming = 0;
   for (const record of todaysRecords) {
@@ -155,9 +164,7 @@ function renderDashboard() {
   $("#today-purchases").textContent = money(purchases.reduce((sum, record) => sum + record.amount, 0));
   $("#today-collected").textContent = money(collected);
   $("#today-profit").textContent = money(dailyProfit);
-  $("#today-profit-detail").textContent = salesMissingCost
-    ? `${salesMissingCost} ${salesMissingCost === 1 ? "sale needs" : "sales need"} cost`
-    : "Sales less recorded item costs";
+  $("#today-profit-detail").textContent = "Estimated at 35% of sales";
   $("#total-due").textContent = money(totalDue);
   $("#today-sales-count").textContent = `${sales.length} ${sales.length === 1 ? "sale" : "sales"}`;
   $("#today-purchases-count").textContent = `${purchases.length} ${purchases.length === 1 ? "purchase" : "purchases"}`;
@@ -225,13 +232,12 @@ function showEntry(type, customer = "") {
   $("#paid-field").hidden = !isSale;
   paidInput.required = isSale;
   paidInput.value = isSale ? "" : "";
-  $("#cost-field").hidden = !isSale;
-  costInput.required = isSale;
-  costInput.value = "";
+  $("#sale-estimate").hidden = !isSale;
+  updateSaleEstimate();
   $("#method-field").hidden = isSale;
   methodInput.required = !isSale;
   methodInput.disabled = isSale;
-  $("#form-hint").textContent = isSale ? "Enter item cost first. Sale price is suggested at cost + 35%; profit uses the sale price minus cost." :
+  $("#form-hint").textContent = isSale ? "Enter the sale price and amount received. Estimated cost is 65% and estimated profit is 35% of the sale price." :
     isPayment ? "This amount will reduce the selected customer's outstanding balance." :
     "Record the full amount paid for this purchase.";
   recordDialog.showModal();
@@ -247,14 +253,14 @@ function addRecord(event) {
   const type = $("#entry-type").value;
   const amount = Math.round(Number(amountInput.value) * 1000) / 1000;
   const paid = type === "sale" ? Math.round(Number(paidInput.value) * 1000) / 1000 : type === "purchase" ? amount : 0;
-  const cost = type === "sale" && costInput.value !== "" ? Math.round(Number(costInput.value) * 1000) / 1000 : null;
+  const cost = type === "sale" ? estimatedSaleCost(amount) : null;
   const customer = $("#customer-input").value.trim();
   const method = methodInput.value;
   const date = dateInput.value;
   const note = $("#note-input").value.trim();
   if (!Number.isFinite(amount) || amount <= 0 || !Number.isFinite(paid) || paid < 0 || paid > amount ||
       (type === "sale" && (!Number.isFinite(cost) || cost <= 0))) {
-    $("#form-hint").textContent = "Enter a sale cost greater than zero, and make sure received now is between zero and the sale price.";
+    $("#form-hint").textContent = "Enter a sale price greater than zero, and make sure received now is between zero and the sale price.";
     return;
   }
   const needsMethod = type !== "sale" || paid > 0;
@@ -355,19 +361,6 @@ $("#import-file").addEventListener("change", async (event) => {
     event.target.value = "";
   }
 });
-costInput.addEventListener("input", () => {
-  const cost = Number(costInput.value);
-  if (!costInput.value || !Number.isFinite(cost) || cost <= 0) {
-    costInput.setCustomValidity("Enter an item cost greater than zero.");
-    if (!costInput.value) amountInput.value = "";
-    return;
-  }
-  costInput.setCustomValidity("");
-  amountInput.value = (Math.round(cost * 1.35 * 1000) / 1000).toFixed(3);
-  paidInput.setCustomValidity(Number(paidInput.value) > Number(amountInput.value)
-    ? "Received amount cannot be higher than the sale price."
-    : "");
-});
 document.addEventListener("click", (event) => {
   const deleteButton = event.target.closest("[data-delete-id]");
   if (deleteButton) {
@@ -386,6 +379,7 @@ $("#confirm-form").addEventListener("submit", (event) => {
   confirmDialog.close();
 });
 amountInput.addEventListener("input", () => {
+  if ($("#entry-type").value === "sale") updateSaleEstimate();
   if ($("#entry-type").value === "sale" && Number(paidInput.value) > Number(amountInput.value)) {
     paidInput.setCustomValidity("Received amount cannot be higher than the sale total.");
   } else paidInput.setCustomValidity("");

@@ -46,6 +46,9 @@ h1 span { color: #8b9690; }
 .due-card .card-icon { color: #a76a50; background: #fbf0e9; }
 .payment-breakdown { margin: 18px 0 0; padding: 17px 18px; border: 1px solid var(--line); border-radius: 15px; background: var(--white); }
 .payment-breakdown .section-heading { margin-bottom: 10px; }
+.sale-estimate { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 11px 12px; border: 1px solid #dfe9df; border-radius: 10px; background: #f0f5ef; color: var(--muted); font-size: 10px; }
+.sale-estimate span { display: flex; flex-direction: column; gap: 5px; }
+.sale-estimate strong { color: var(--green); font-size: 12px; }
 .method-total { display: grid; grid-template-columns: minmax(0, 1fr) minmax(95px, auto) minmax(95px, auto); align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid #eef0ec; font-size: 11px; }
 .method-total strong { font-weight: 600; }
 .method-total span { color: var(--muted); text-align: right; white-space: nowrap; }

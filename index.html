@@ -144,9 +144,6 @@
         <label class="field-label" id="customer-field">Customer name
           <input id="customer-input" name="customer" type="text" maxlength="80" placeholder="e.g. Ahmed" autocomplete="name" required>
         </label>
-        <label class="field-label" id="cost-field" hidden>Cost of goods sold (KWD)
-          <input id="cost-input" name="cost" type="number" min="0.001" step="0.001" inputmode="decimal" placeholder="0.000">
-        </label>
         <div class="field-row">
           <label class="field-label" id="amount-field"><span id="amount-caption">Amount (KWD)</span>
             <input id="amount-input" name="amount" type="number" min="0.001" step="0.001" inputmode="decimal" placeholder="0.000" required>
@@ -154,6 +151,10 @@
           <label class="field-label" id="paid-field">Received now (KWD)
             <input id="paid-input" name="paid" type="number" min="0" step="0.001" inputmode="decimal" placeholder="0.000">
           </label>
+        </div>
+        <div class="sale-estimate" id="sale-estimate" hidden>
+          <span>Estimated cost (65%) <strong id="sale-cost-preview">KWD 0.000</strong></span>
+          <span>Estimated profit (35%) <strong id="sale-profit-preview">KWD 0.000</strong></span>
         </div>
         <label class="field-label" id="method-field">Payment method
           <select id="method-input" name="method">
